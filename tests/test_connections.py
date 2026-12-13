@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from scripts.n8n_tool import AI_SUBNODE_CONN_TYPES, discover_workflow_files
+from scripts.validate_workflows import AI_SUBNODE_CONN_TYPES, discover_workflow_files
 
 
 def test_all_connections_resolve_and_ai_subnodes_point_to_parent() -> None:

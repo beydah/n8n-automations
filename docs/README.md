@@ -33,9 +33,9 @@ Paste this prompt into **Claude Code**, **Codex**, **Cursor**, **Antigravity**, 
 
 ```text
 Inspect https://github.com/beydah/n8n-automations:
-1. Run `python scripts/n8n_tool.py list --json` (or search by keyword with `python scripts/n8n_tool.py search <topic>`) to find the best matching workflow(s) for my use case.
-2. Run `python scripts/n8n_tool.py validate --json` and `python -m pytest -q` to verify schema integrity and zero leaked credentials.
-3. Show me the exact environment variables and n8n credentials required by the selected workflow's Sticky Note before importing via `python scripts/n8n_tool.py import --file <path> --n8n-url <url>` (dry-run first, `--apply` only after my confirmation).
+1. Run `python scripts/search_workflows.py --json` (or search by keyword with `python scripts/search_workflows.py <topic>`) to find the best matching workflow(s) for my use case.
+2. Run `python scripts/validate_workflows.py --json`, `python scripts/scan_secrets.py --json`, and `python -m pytest -q` to verify schema integrity and zero leaked credentials.
+3. Show me the exact environment variables and n8n credentials required by the selected workflow's Sticky Note before importing via `python scripts/import_workflow.py --file <path> --n8n-url <url>` (dry-run first, `--apply` only after my confirmation).
 ```
 
 ---
@@ -50,7 +50,7 @@ Every template is **inactive by default**, includes in-canvas **Sticky Note** se
 | 01 | **MCP Server Tool Bridge** | Expose n8n SQL & HTTP automations as live MCP tools (`MCP Server Trigger`) | [`01-mcp-server-tool-bridge.json`](../workflows/01-ai-agents-and-mcp/01-mcp-server-tool-bridge.json) |
 | 02 | **MCP Multi-Tool Research Agent** | Autonomous agent + external `MCP Client Tool` + memory + JSON citations | [`02-mcp-multi-tool-research-agent.json`](../workflows/01-ai-agents-and-mcp/02-mcp-multi-tool-research-agent.json) |
 | 03 | **RAG Knowledge Base Assistant** | Document webhook ingest → splitter → embeddings → grounded RAG agent | [`03-rag-knowledge-base-assistant.json`](../workflows/01-ai-agents-and-mcp/03-rag-knowledge-base-assistant.json) |
-| 04 | **WordPress AI Chatbot** | Gemini chat agent + XSS-sanitized [`widget.html`](../workflows/01-ai-agents-and-mcp/04-wordpress-ai-chatbot-widget.html) | [`04-wordpress-ai-chatbot.json`](../workflows/01-ai-agents-and-mcp/04-wordpress-ai-chatbot.json) |
+| 04 | **WordPress AI Chatbot** | Gemini conversational agent with session memory & WordPress REST search | [`04-wordpress-ai-chatbot.json`](../workflows/01-ai-agents-and-mcp/04-wordpress-ai-chatbot.json) |
 | 05 | **Self-Healing AI Error Triage** | Error Trigger + stack-trace secret redaction + AI root-cause Telegram alert | [`05-self-healing-ai-error-triage.json`](../workflows/01-ai-agents-and-mcp/05-self-healing-ai-error-triage.json) |
 
 ### 02 · Content & Social
@@ -103,9 +103,11 @@ Every template is **inactive by default**, includes in-canvas **Sticky Note** se
 git clone https://github.com/beydah/n8n-automations.git
 cd n8n-automations
 
-python scripts/n8n_tool.py validate --json            # Schema + LangChain wiring + secret check
-python scripts/n8n_tool.py search mcp                 # Find workflows by keyword
-python scripts/n8n_tool.py import --file workflows/01-ai-agents-and-mcp/01-mcp-server-tool-bridge.json
+python scripts/validate_workflows.py --json           # Schema & LangChain/MCP wiring check
+python scripts/scan_secrets.py --json                 # Zero hardcoded secrets & placeholder IDs check
+python scripts/search_workflows.py mcp                # Find workflows by keyword or --category
+python scripts/build_catalog.py --check               # Verify docs/CATALOG.md is in sync
+python scripts/import_workflow.py --file workflows/01-ai-agents-and-mcp/01-mcp-server-tool-bridge.json
 # Add --apply (with N8N_API_KEY env var) to push directly to your n8n instance
 python -m pytest -v                                   # Run all 5 automated test suites
 ```
@@ -119,7 +121,7 @@ python -m pytest -v                                   # Run all 5 automated test
 | [docs/README.md](./README.md) | 25-workflow overview, AI Agent setup prompt, and quickstart |
 | [docs/CATALOG.md](./CATALOG.md) | Auto-generated table of triggers, node counts, and required credentials |
 | [docs/ARCHITECTURE.md](./ARCHITECTURE.md) | 5×5 taxonomy, LangChain/MCP connection rules, and Sticky Note convention |
-| [docs/SECURITY.md](./SECURITY.md) | Zero-secret policy, webhook auth, and WordPress XSS sanitization contract |
+| [docs/SECURITY.md](./SECURITY.md) | Zero-secret policy, webhook auth, and human-in-the-loop safety gates |
 | [docs/CONTRIBUTING.md](./CONTRIBUTING.md) | Workflow quality checklist and automated pytest verification |
 
 ---

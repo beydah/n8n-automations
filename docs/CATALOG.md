@@ -1,6 +1,6 @@
 # Workflow Catalog (25 Production Templates)
 
-Auto-generated from `workflows/` via `python scripts/n8n_tool.py build-catalog --write`. Total: **25 verified workflows** across **5 categories**.
+Auto-generated from `workflows/` via `python scripts/build_catalog.py --write`. Total: **25 verified workflows** across **5 categories**.
 
 ## 01 · AI Agents & MCP
 

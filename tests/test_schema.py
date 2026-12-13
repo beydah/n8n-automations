@@ -3,23 +3,26 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
-from scripts.n8n_tool import WORKFLOWS_DIR, discover_workflow_files
+from scripts.validate_workflows import WORKFLOWS_DIR, discover_workflow_files, validate_all
 
 
 def test_exact_5x5_category_and_workflow_counts() -> None:
     cats = sorted(p for p in WORKFLOWS_DIR.iterdir() if p.is_dir())
     assert len(cats) == 5, f"expected 5 categories, found {len(cats)}"
     total = 0
-    for c in cats:
-        jsons = sorted(c.glob("*.json"))
-        assert len(jsons) == 5, f"{c.name} should have 5 workflows, found {len(jsons)}"
+    for cat in cats:
+        files = sorted(p for p in cat.iterdir() if p.is_file())
+        jsons = sorted(cat.glob("*.json"))
+        assert len(files) == 5, f"{cat.name} must contain exactly 5 files, found {[f.name for f in files]}"
+        assert len(jsons) == 5, f"{cat.name} must contain only 5 workflow JSONs, found {len(jsons)}"
         total += len(jsons)
     assert total == 25
 
 
 def test_every_workflow_has_valid_schema_and_sticky_note() -> None:
+    res = validate_all()
+    assert res["status"] == "pass", f"validation issues: {res['issues']}"
     files = discover_workflow_files()
     assert len(files) == 25
     for fp in files:

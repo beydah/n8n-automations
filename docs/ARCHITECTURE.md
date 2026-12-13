@@ -1,20 +1,24 @@
 # Architecture & Workflow Standards
 
-This repository treats n8n workflow JSON files as **versioned, testable production code**.
+This repository treats n8n workflow JSON files as **versioned, testable production code** with strict 5-file directory symmetry.
 
 ## 5×5 Repository Layout
 
 ```text
 n8n-automations/
 ├── workflows/
-│   ├── 01-ai-agents-and-mcp/       # 5 workflows (+ sanitized WordPress widget HTML)
+│   ├── 01-ai-agents-and-mcp/       # 5 workflows
 │   ├── 02-content-and-social/      # 5 workflows
 │   ├── 03-sales-crm-and-leads/     # 5 workflows
 │   ├── 04-devops-and-github/       # 5 workflows
 │   └── 05-data-and-personal-ops/   # 5 workflows
-├── scripts/
-│   └── n8n_tool.py                 # Zero-dependency validator, searcher, catalog builder & API importer
-├── tests/                          # 5 pytest suites (schema, connections, security, CLI, WP XSS)
+├── scripts/                        # 5 zero-dependency Python CLIs
+│   ├── validate_workflows.py       # Schema & LangChain/MCP connection validator
+│   ├── scan_secrets.py             # Secret & placeholder credential scanner
+│   ├── build_catalog.py            # docs/CATALOG.md generator & drift checker
+│   ├── search_workflows.py         # Keyword & category workflow search
+│   └── import_workflow.py          # Dry-run / REST API workflow importer
+├── tests/                          # 5 pytest suites (schema, connections, security, CLI, layout/catalog)
 └── docs/                           # 5 core markdown guides + matte carbon assets
 ```
 
