@@ -1,0 +1,149 @@
+{
+  "name": "22 · E-Commerce Order Sync & Notify",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## E-Commerce Order Sync & Notify\nZero-AI deterministic bridge: receives Shopify/WooCommerce order webhooks, normalizes line items, appends to a Google Sheets operations ledger, and alerts fulfillment.",
+        "height": 200,
+        "width": 430,
+        "color": 4
+      },
+      "id": "514539a2-a46c-5dfb-a0bb-e4b12cba5a0f",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "order-created"
+      },
+      "id": "a6937e76-b649-5d92-89d4-86c7e2d91607",
+      "name": "Store Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "5e27b204-72d2-5be5-af00-3c0da3a7680e"
+    },
+    {
+      "parameters": {
+        "jsCode": "const o = $json.body || $json;\nreturn [{ json: { order_id: String(o.id || o.order_number || 'N/A'), total: Number(o.total_price || o.total || 0), currency: o.currency || 'USD', item_count: Array.isArray(o.line_items) ? o.line_items.length : 1, created_at: new Date().toISOString() } }];"
+      },
+      "id": "8aec5629-0e6b-5f34-b7c9-f869335aaca1",
+      "name": "Normalize Order Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.ORDERS_SHEET_ID }}"
+        },
+        "sheetName": "Orders"
+      },
+      "id": "e92f29b7-2ed6-53e9-9ead-793df56930ca",
+      "name": "Log Order to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        540,
+        40
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.ORDERS_SLACK_CHANNEL || '#orders' }}",
+        "text": "={{ 'New Order #' + $json.order_id + ' · ' + $json.total + ' ' + $json.currency + ' (' + $json.item_count + ' items)' }}"
+      },
+      "id": "3cc32442-ace5-58f6-a3d6-ff7b7b9904e8",
+      "name": "Notify Fulfillment Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        220
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Store Order Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Order Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Order Payload": {
+      "main": [
+        [
+          {
+            "node": "Log Order to Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Fulfillment Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "40f0295f-dbad-571b-a045-4e5ba5a03d17",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "05-data-and-personal-ops"
+    },
+    {
+      "name": "ecommerce"
+    },
+    {
+      "name": "shopify"
+    },
+    {
+      "name": "woocommerce"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "name": "25 · Weekly Executive KPI Report",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Weekly Executive KPI Report\nEvery Monday at 08:30, reads weekly business KPIs from Google Sheets / SQL, generates a concise executive narrative highlighting wins & anomalies, and posts to Slack.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "3517f1d9-29fc-5743-be5a-1ac52ab6a49d",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "4cd1a53d-1577-585c-8ead-2df1daa98a83",
+      "name": "Monday Cron (08:30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.KPI_SHEET_ID }}"
+        },
+        "sheetName": "WeeklyKPIs"
+      },
+      "id": "7f67da61-4b7f-5d25-859d-92c34367fe00",
+      "name": "Load Weekly Metrics",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        250,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { rows: items.map(i => i.json).slice(-12), generated_at: new Date().toISOString() } }];"
+      },
+      "id": "3dfbfd41-03cb-58dc-af8b-0d6b00962ec7",
+      "name": "Aggregate Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Write a crisp executive weekly KPI brief (Top 3 Wins, Top 2 Risks, Next Week Focus) from these verified numbers only: ' + JSON.stringify($json.rows) }}"
+      },
+      "id": "ff43aa63-5010-570e-80e0-c29313bf5b08",
+      "name": "Executive Brief Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "4f6564c0-0f2d-5486-ba1e-5eaa88cc1102",
+      "name": "Executive Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.EXEC_SLACK_CHANNEL || '#weekly-kpis' }}",
+        "text": "={{ '*Weekly KPI Brief*\\n\\n' + $json.output }}"
+      },
+      "id": "e58462cc-78b0-5a36-bd2b-52d1281efdfc",
+      "name": "Deliver Slack Brief",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        100
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Monday Cron (08:30)": {
+      "main": [
+        [
+          {
+            "node": "Load Weekly Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Weekly Metrics": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Metrics": {
+      "main": [
+        [
+          {
+            "node": "Executive Brief Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executive Brief Agent": {
+      "main": [
+        [
+          {
+            "node": "Deliver Slack Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Executive Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Executive Brief Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1f1b1113-3728-5ea6-ac76-7940b053a394",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "05-data-and-personal-ops"
+    },
+    {
+      "name": "analytics"
+    },
+    {
+      "name": "reporting"
+    },
+    {
+      "name": "slack"
+    }
+  ]
+}

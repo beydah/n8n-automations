@@ -1,0 +1,155 @@
+{
+  "name": "20 · Docker & Server Disk Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Docker & Server Disk Monitor\nReceives lightweight cron telemetry from your VPS/NAS (`df -h` + `docker ps`), triggers threshold alerts when disk usage > 85% or containers exit unexpectedly.",
+        "height": 200,
+        "width": 430,
+        "color": 3
+      },
+      "id": "c9f14e61-d05e-58c9-8f4e-ba9d1ef3bd96",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "server-telemetry"
+      },
+      "id": "e75ed075-a1c3-5191-9c6c-36d88d77092c",
+      "name": "Telemetry Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "572ae79b-34c1-514f-a231-b69b83125db8"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || $json;\nconst diskPct = Number(b.disk_used_pct || 0);\nconst unhealthy = Array.isArray(b.unhealthy_containers) ? b.unhealthy_containers : [];\nconst alert = diskPct >= 85 || unhealthy.length > 0;\nreturn [{ json: { host: b.host || 'unknown-host', disk_used_pct: diskPct, unhealthy, alert } }];"
+      },
+      "id": "796fb44c-4ab4-574d-bce6-5057d4059f48",
+      "name": "Evaluate Thresholds",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "d1",
+              "leftValue": "={{ $json.alert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      },
+      "id": "6b7fccac-1905-59c6-af47-d741c7b36b5a",
+      "name": "Breach Detected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.OPS_TELEGRAM_CHAT_ID }}",
+        "text": "={{ 'Server Alert [' + $json.host + '] Disk: ' + $json.disk_used_pct + '% | Unhealthy containers: ' + ($json.unhealthy.join(', ') || 'none') }}"
+      },
+      "id": "8a4eb1dd-3bde-501d-96d6-79359e87f62c",
+      "name": "Notify SysAdmin (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        40
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Ops Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telemetry Webhook": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Thresholds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Thresholds": {
+      "main": [
+        [
+          {
+            "node": "Breach Detected?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Breach Detected?": {
+      "main": [
+        [
+          {
+            "node": "Notify SysAdmin (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "7396c7c6-6f5c-58ce-a884-4048bd140f87",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "04-devops-and-github"
+    },
+    {
+      "name": "docker"
+    },
+    {
+      "name": "devops"
+    },
+    {
+      "name": "self-hosted"
+    }
+  ]
+}

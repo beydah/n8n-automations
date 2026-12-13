@@ -1,0 +1,177 @@
+{
+  "name": "05 · Self-Healing AI Error Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Self-Healing AI Error Triage\nAssign this workflow as the **Error Workflow** in n8n Settings.\n\n- Captures failed executions, redacts potential secrets from stack traces, generates root-cause diagnosis & fix steps, and alerts Telegram/Slack.",
+        "height": 200,
+        "width": 420,
+        "color": 3
+      },
+      "id": "52d94d3b-d531-59cb-a1f0-aee3afec43c1",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "94d4cb19-f142-567d-b333-cd23af46df27",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = JSON.stringify($json);\nconst safe = raw.replace(/(sk-[A-Za-z0-9_-]{12,}|ghp_[A-Za-z0-9]{12,}|Bearer\\s+[A-Za-z0-9._-]+)/gi, '[REDACTED]');\nreturn [{ json: { workflow: $json.workflow?.name || 'unknown', node: $json.execution?.lastNodeExecuted || 'unknown', error: ($json.execution?.error?.message || '').slice(0, 800), scrubbed_context: safe.slice(0, 2000) } }];"
+      },
+      "id": "2ac808cb-f6c8-51d9-a892-b197f6ca2a75",
+      "name": "Redact Secrets & Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        250,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Diagnose this n8n failure in 3 crisp bullets (Root Cause, Impact, Exact Fix): ' + JSON.stringify($json) }}"
+      },
+      "id": "081a6a43-99f0-524e-b819-ba869204ecc8",
+      "name": "Root Cause Triage Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "367970ae-5f62-5386-ba09-e17ffc377f36",
+      "name": "Triage Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.OPS_TELEGRAM_CHAT_ID }}",
+        "text": "={{ 'n8n Failure: ' + $('Redact Secrets & Normalize').item.json.workflow + '\\nNode: ' + $('Redact Secrets & Normalize').item.json.node + '\\n\\n' + $json.output }}"
+      },
+      "id": "f0a44273-37d3-566c-838a-b26bc0482bee",
+      "name": "Send Ops Alert (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        820,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Ops Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Redact Secrets & Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact Secrets & Normalize": {
+      "main": [
+        [
+          {
+            "node": "Root Cause Triage Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Root Cause Triage Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Ops Alert (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Root Cause Triage Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "ce49ff6e-c0ae-5cdf-8a00-1de5a4f9ca9f",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "01-ai-agents-and-mcp"
+    },
+    {
+      "name": "error-handling"
+    },
+    {
+      "name": "ops"
+    },
+    {
+      "name": "ai-agent"
+    }
+  ]
+}

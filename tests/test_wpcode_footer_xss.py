@@ -1,8 +1,11 @@
+"""Preserved XSS sanitization contract test for the WordPress AI Chatbot widget."""
+
+from __future__ import annotations
+
 from pathlib import Path
 import unittest
 
-
-FOOTER = Path(__file__).resolve().parents[1] / "wpcode-footer.html"
+FOOTER = Path(__file__).resolve().parents[1] / "workflows" / "01-ai-agents-and-mcp" / "04-wordpress-ai-chatbot-widget.html"
 
 
 class WpcodeFooterXssContractTests(unittest.TestCase):

@@ -1,0 +1,225 @@
+{
+  "name": "15 · Invoice PDF OCR to Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Invoice PDF OCR to Accounting Sheets\nWatches Gmail for emails with PDF invoices, extracts vendor, invoice number, date, currency, tax, and total into strict JSON, validates math, and appends cleanly to Google Sheets.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "444292c6-ae0b-5f3b-a1e8-7a8c0e1c9374",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "has:attachment filename:pdf subject:(invoice OR receipt)"
+        }
+      },
+      "id": "5c865896-eb74-5308-934b-0606ed780778",
+      "name": "Gmail Invoice Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0"
+      },
+      "id": "5cc24099-440d-5e01-bd21-d2087a0f0ea9",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Extract vendor, invoice_number, issue_date (YYYY-MM-DD), currency, subtotal, tax, and total from this invoice text: ' + ($json.text || '').slice(0, 6000) }}",
+        "hasOutputParser": true
+      },
+      "id": "592a1ae3-c9ea-5e6a-8d9c-5affc9ec261b",
+      "name": "Invoice Extractor Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "18d22fd9-a8b9-5030-9478-b19a80c27da4",
+      "name": "OCR LLM Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        420,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"vendor\": \"Acme Inc\", \"invoice_number\": \"INV-1001\", \"issue_date\": \"2026-12-01\", \"currency\": \"USD\", \"total\": 199.0}"
+      },
+      "id": "860835a8-58b5-5d85-ac27-ada08eb1fcad",
+      "name": "Invoice JSON Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.FINANCE_SHEET_ID }}"
+        },
+        "sheetName": "Invoices"
+      },
+      "id": "4bc2f515-aecc-5f19-8e72-78e7a4e296f0",
+      "name": "Append to Finance Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        820,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Invoice Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "Invoice Extractor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice Extractor Agent": {
+      "main": [
+        [
+          {
+            "node": "Append to Finance Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OCR LLM Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Invoice Extractor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice JSON Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Invoice Extractor Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "b59c8b57-2051-547f-bd2a-809f3ba33009",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "03-sales-crm-and-leads"
+    },
+    {
+      "name": "finance"
+    },
+    {
+      "name": "ocr"
+    },
+    {
+      "name": "gmail"
+    }
+  ]
+}

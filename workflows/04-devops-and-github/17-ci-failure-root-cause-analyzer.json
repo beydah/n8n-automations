@@ -1,0 +1,221 @@
+{
+  "name": "17 · CI Failure Root-Cause Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## CI Failure Root-Cause Analyzer\nReceives GitHub Actions `workflow_run` failure webhooks, fetches the failed job logs, diagnoses the exact failing step + fix command via AI, and alerts Discord/Slack.",
+        "height": 200,
+        "width": 430,
+        "color": 3
+      },
+      "id": "f484cac5-3be1-56e5-95a5-5230a7ceae67",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ci-failure"
+      },
+      "id": "a243a2d6-81b2-5fb8-8bb3-e109761c2bf4",
+      "name": "CI Failure Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "788b79b8-7416-57dd-b2f7-b50c89d829b4"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "ci1",
+              "leftValue": "={{ $json.body?.workflow_run?.conclusion }}",
+              "rightValue": "failure",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "88651a60-a4da-57e8-8340-f4d9157847ab",
+      "name": "Only Failed Conclusions",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.workflow_run.jobs_url }}",
+        "method": "GET"
+      },
+      "id": "2be6cbe6-c539-548c-bcbd-b1bfe126bc4d",
+      "name": "Fetch Failed Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Identify the failing CI step, root cause, and exact fix command from this job payload: ' + JSON.stringify($json).slice(0, 9000) }}"
+      },
+      "id": "10b1ccc8-603c-5930-944a-55fa76afdfd7",
+      "name": "RCA Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        740,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "eaa41600-2e6a-5bd5-a324-1bfdd15f1b53",
+      "name": "RCA Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "webhook",
+        "content": "={{ '**CI Failure RCA**\\n' + $json.output }}"
+      },
+      "id": "8bfbc39d-bc0d-51e8-b35e-b1b06f39d25a",
+      "name": "Send Discord Alert",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        100
+      ],
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "REPLACE_WITH_DISCORD_WEBHOOK_ID",
+          "name": "Discord DevOps Webhook"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "CI Failure Webhook": {
+      "main": [
+        [
+          {
+            "node": "Only Failed Conclusions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Failed Conclusions": {
+      "main": [
+        [
+          {
+            "node": "Fetch Failed Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Failed Jobs": {
+      "main": [
+        [
+          {
+            "node": "RCA Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RCA Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Discord Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RCA Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RCA Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "31876ee8-b4e4-5aea-97ca-c297bca168f1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "04-devops-and-github"
+    },
+    {
+      "name": "ci-cd"
+    },
+    {
+      "name": "github-actions"
+    },
+    {
+      "name": "discord"
+    }
+  ]
+}

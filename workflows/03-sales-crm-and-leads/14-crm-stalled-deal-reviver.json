@@ -1,0 +1,216 @@
+{
+  "name": "14 · CRM Stalled Deal Reviver",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## CRM Stalled Deal Reviver\nScans HubSpot/CRM deals daily for opportunities untouched for **7+ days**, generates a tailored non-pushy follow-up email draft, and notifies the deal owner on Slack.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "a59af643-b02a-575a-b7a0-e3c134ad9e13",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "9366bf34-32e6-5fb6-80f5-27f937b63a32",
+      "name": "Daily Pipeline Scan (09:30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "deal",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 50
+      },
+      "id": "8a596309-20dd-59c2-97e9-21328ed720b6",
+      "name": "Fetch Open HubSpot Deals",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        100
+      ],
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "REPLACE_WITH_HUBSPOT_CREDENTIAL_ID",
+          "name": "HubSpot Private App"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cutoff = Date.now() - 7 * 86400 * 1000;\nreturn items.filter(i => Number(new Date(i.json.updatedAt || 0)) < cutoff);"
+      },
+      "id": "d9ff94ab-dbc0-51cf-a8a7-e65d76c63bcf",
+      "name": "Filter Stalled (>7 Days)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Write a short, helpful 4-sentence follow-up email for this stalled deal: ' + JSON.stringify($json) }}"
+      },
+      "id": "91d33024-c6cb-5329-83d6-0444181b9966",
+      "name": "Draft Follow-Up Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "cfc8555e-1c29-5fd6-b071-657440f2eea3",
+      "name": "RevOps Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SALES_SLACK_CHANNEL || '#sales-alerts' }}",
+        "text": "={{ 'Stalled deal follow-up draft:\\n\\n' + $json.output }}"
+      },
+      "id": "33520436-bb16-58b5-b011-aafcf760d2c4",
+      "name": "Notify Rep on Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        100
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily Pipeline Scan (09:30)": {
+      "main": [
+        [
+          {
+            "node": "Fetch Open HubSpot Deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Open HubSpot Deals": {
+      "main": [
+        [
+          {
+            "node": "Filter Stalled (>7 Days)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Stalled (>7 Days)": {
+      "main": [
+        [
+          {
+            "node": "Draft Follow-Up Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Follow-Up Agent": {
+      "main": [
+        [
+          {
+            "node": "Notify Rep on Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RevOps Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Follow-Up Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "befd158f-f331-5a70-895e-4457112b55a5",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "03-sales-crm-and-leads"
+    },
+    {
+      "name": "crm"
+    },
+    {
+      "name": "hubspot"
+    },
+    {
+      "name": "sales"
+    }
+  ]
+}

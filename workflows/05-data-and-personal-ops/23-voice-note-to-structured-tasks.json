@@ -1,0 +1,230 @@
+{
+  "name": "23 · Voice Note to Structured Tasks",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Voice Note to Structured Tasks\nSend a quick Telegram voice memo while walking → Whisper transcribes → AI extracts prioritized tasks & due dates → confirms back in Telegram.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "8255e5da-8ab5-53b1-8116-a8f6e201568d",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "id": "bf64c037-12a1-5ddc-a52a-9ea179a1c534",
+      "name": "Telegram Voice Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ Boolean($json.message?.voice) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      },
+      "id": "b6f0900e-d17b-57da-b659-89fde54b392a",
+      "name": "Has Voice Attachment?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe"
+      },
+      "id": "4096e2a6-ac2c-5a1a-96ed-9fbb16bb81df",
+      "name": "Transcribe Audio (Whisper)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Convert this voice note into a clean bulleted task checklist with priority tags: ' + $json.text }}"
+      },
+      "id": "417fa843-a877-5e92-ba02-15d8a4310810",
+      "name": "Task Extractor Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        740,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "f1dfc020-59ab-5435-ab8c-4263b87271d1",
+      "name": "Extractor Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Voice Trigger').item.json.message.chat.id }}",
+        "text": "={{ 'Captured Tasks:\\n\\n' + $json.output }}"
+      },
+      "id": "39376260-7470-597d-87b0-cc9e6403cd39",
+      "name": "Reply Task List",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1020,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Voice Trigger": {
+      "main": [
+        [
+          {
+            "node": "Has Voice Attachment?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Voice Attachment?": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio (Whisper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Audio (Whisper)": {
+      "main": [
+        [
+          {
+            "node": "Task Extractor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task Extractor Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply Task List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extractor Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Extractor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "9b9df942-2e4b-57bf-aaf2-d14a0ffeda0c",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "05-data-and-personal-ops"
+    },
+    {
+      "name": "voice"
+    },
+    {
+      "name": "whisper"
+    },
+    {
+      "name": "telegram"
+    }
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "name": "02 · MCP Multi-Tool Research Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## MCP Multi-Tool Research Agent\nAutonomous n8n AI Agent equipped with external **MCP Client Tool**, conversation memory, and strict structured JSON citations.\n\n- Set `MCP_SERVER_SSE_URL` in env.\n- Connect OpenAI / Anthropic / Gemini Chat Model credentials.",
+        "height": 210,
+        "width": 420,
+        "color": 5
+      },
+      "id": "983c2bee-db11-5dd8-8b48-d7ee37314922",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "public": false,
+        "options": {}
+      },
+      "id": "7172c1fa-72c4-5a47-85bc-c37bdce14984",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "a0127d75-62eb-55b0-8b20-2f685188ba35"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a factual research engineer. Always query the connected MCP tools before answering and cite exact sources."
+        }
+      },
+      "id": "e9b9cee0-ed9f-5755-bc2e-3a435cef65c2",
+      "name": "Research Orchestrator Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        300,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "ecadd4c4-498a-5bc2-bb71-ea65a6b7aad6",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        340
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 8
+      },
+      "id": "7a20df7f-838d-55f0-9216-ea0ceb26504b",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "={{ $env.MCP_SERVER_SSE_URL || 'http://localhost:3100/sse' }}",
+        "include": "all"
+      },
+      "id": "0d31f6df-6a93-53c6-9d6e-a98aa27fbb99",
+      "name": "External MCP Client Tool",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        460,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"summary\": \"string\", \"sources\": [\"https://example.com\"], \"confidence\": \"high\"}"
+      },
+      "id": "b22698cc-1622-5f8c-b08a-9e3bb587e3ef",
+      "name": "Structured Citation Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.output?.summary || $json.output || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ]
+        }
+      },
+      "id": "2f552b77-ebac-5cf7-a7b1-ca1f9663b49c",
+      "name": "Verify Non-Empty Output",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        100
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Research Orchestrator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Orchestrator Agent": {
+      "main": [
+        [
+          {
+            "node": "Verify Non-Empty Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Orchestrator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Research Orchestrator Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "External MCP Client Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Orchestrator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Citation Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Research Orchestrator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "b6bb9c99-511b-5912-8ef5-4237eabaaf00",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "01-ai-agents-and-mcp"
+    },
+    {
+      "name": "mcp"
+    },
+    {
+      "name": "research"
+    },
+    {
+      "name": "langchain"
+    }
+  ]
+}

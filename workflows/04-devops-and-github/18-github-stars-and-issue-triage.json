@@ -1,0 +1,198 @@
+{
+  "name": "18 · GitHub Issue Auto-Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GitHub Issue Auto-Triage & Maintainer Digest\nClassifies newly opened GitHub Issues (`bug`, `enhancement`, `question`, `docs`), applies labels automatically, and welcomes first-time contributors.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "ba469799-87e4-5d77-9124-82034813b4c6",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.GITHUB_OWNER }}"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.GITHUB_REPO }}"
+        },
+        "events": [
+          "issues"
+        ]
+      },
+      "id": "342c36b8-d1e4-54a1-9d33-8b0d655a4321",
+      "name": "GitHub Issue Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Classify this GitHub issue into one label (bug, enhancement, documentation, question) and write a 2-sentence acknowledgment: ' + JSON.stringify($json.body?.issue || $json.issue || {}).slice(0, 4000) }}",
+        "hasOutputParser": true
+      },
+      "id": "412bba0c-cc82-56d4-8cc8-a4e9bc5ad7a1",
+      "name": "Issue Triage Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        280,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "61a207cd-911f-5e9a-a429-3a1e7013a6f7",
+      "name": "Triage Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"label\": \"bug\", \"reply\": \"Thanks for reporting this issue!\"}"
+      },
+      "id": "f8f48000-6dd6-5a4e-80b5-562e98f72ea0",
+      "name": "Label Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        380,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.github.com/repos/' + $env.GITHUB_OWNER + '/' + $env.GITHUB_REPO + '/issues/' + ($('GitHub Issue Trigger').item.json.body?.issue?.number || 1) + '/labels' }}",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ labels: [$json.output.label] }) }}"
+      },
+      "id": "1be60811-36d6-52d8-8b86-22b11b5738d8",
+      "name": "Apply GitHub Label",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Token"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GitHub Issue Trigger": {
+      "main": [
+        [
+          {
+            "node": "Issue Triage Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue Triage Agent": {
+      "main": [
+        [
+          {
+            "node": "Apply GitHub Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Issue Triage Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Issue Triage Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "11179081-a824-51e3-978a-ab572b84e82c",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "04-devops-and-github"
+    },
+    {
+      "name": "github"
+    },
+    {
+      "name": "open-source"
+    },
+    {
+      "name": "triage"
+    }
+  ]
+}

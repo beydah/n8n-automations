@@ -1,0 +1,209 @@
+{
+  "name": "08 · YouTube to Social Repurposer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## YouTube to Social Repurposer\nWatches a YouTube channel RSS feed, extracts metadata/transcript, generates a **LinkedIn post**, **X thread**, and **newsletter blurb**, then sends to Telegram for human approval.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "ca6072ee-e015-56ab-9ca5-ceb126aed1a6",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "feedUrl": "={{ $env.YOUTUBE_CHANNEL_RSS || 'https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID' }}",
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        }
+      },
+      "id": "501b6762-094e-52a5-9117-3112dc1ae0d6",
+      "name": "YouTube Channel RSS Trigger",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ ($env.TRANSCRIPT_API_URL || 'https://api.example.com/transcript') + '?url=' + encodeURIComponent($json.link) }}",
+        "method": "GET"
+      },
+      "id": "f292b13f-c03c-5f32-93d5-c7f60218c474",
+      "name": "Fetch Transcript API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Create a 100-word LinkedIn post (no external link in body), a 5-tweet X thread, and a 3-bullet newsletter summary from this video:\\nTitle: ' + $('YouTube Channel RSS Trigger').item.json.title + '\\nTranscript: ' + ($json.text || '').slice(0, 8000) }}",
+        "hasOutputParser": true
+      },
+      "id": "826d83fb-9145-532e-b993-a05e61ed48a3",
+      "name": "Repurpose Content Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "35641720-c74f-5f66-9694-02ef97da412c",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        440,
+        330
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"linkedin_post\": \"string\", \"x_thread\": [\"tweet 1\"], \"newsletter_bullets\": [\"bullet 1\"]}"
+      },
+      "id": "f840277d-e9a8-5cc0-819d-5ee74c3c2b86",
+      "name": "Social Pack Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        640,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.CREATOR_TELEGRAM_CHAT_ID }}",
+        "text": "={{ 'New Video Repurpose Ready:\\n\\n' + $json.output.linkedin_post }}"
+      },
+      "id": "dce2ec92-e847-5a34-a94f-541686e6d884",
+      "name": "Send Draft to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        840,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "YouTube Channel RSS Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Transcript API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Transcript API": {
+      "main": [
+        [
+          {
+            "node": "Repurpose Content Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Repurpose Content Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Draft to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Repurpose Content Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social Pack Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Repurpose Content Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "7bca244d-a4c1-5a75-a6f2-7cec7a367b25",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "02-content-and-social"
+    },
+    {
+      "name": "youtube"
+    },
+    {
+      "name": "linkedin"
+    },
+    {
+      "name": "repurposing"
+    }
+  ]
+}

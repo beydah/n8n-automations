@@ -1,5 +1,5 @@
 {
-  "name": "Lead-Scraper",
+  "name": "11 · B2B Lead Scraper & Enricher",
   "nodes": [
     {
       "parameters": {
@@ -15,7 +15,7 @@
       ],
       "id": "d1fd33bc-6228-4cd6-bbb7-56f99468008f",
       "name": "Form End",
-      "webhookId": "6fc9d0ea-8695-4e9d-befc-0ca9bb3323a2"
+      "webhookId": "607b1365-4dcc-5cba-b1ee-df6655d6c9e9"
     },
     {
       "parameters": {
@@ -52,10 +52,10 @@
       ],
       "id": "18532b1a-6118-480c-aba5-679c5a59705a",
       "name": "Form Start",
-      "webhookId": "d898656f-2af2-4a67-b495-814bd7c61494",
+      "webhookId": "17184db4-c8bf-5fb9-b825-04395ecb8bf0",
       "credentials": {
         "httpBasicAuth": {
-          "id": "ENTER_YOUR_BASIC_AUTH_ID",
+          "id": "REPLACE_WITH_HTTPBASICAUTH_CREDENTIAL_ID",
           "name": "ENTER_YOUR_BASIC_AUTH_NAME"
         }
       }
@@ -72,7 +72,7 @@
       ],
       "id": "494761d3-fcd4-41bd-b8dd-e231747c82eb",
       "name": "Wait 2",
-      "webhookId": "ca1962a2-ce11-4beb-9940-8448e6aeaa1c"
+      "webhookId": "53b22022-433d-5ed4-8d58-8c14a4fa96c7"
     },
     {
       "parameters": {
@@ -86,7 +86,7 @@
       ],
       "id": "db3b51f6-3c2c-4416-a495-3a090343e1a3",
       "name": "Wait 4",
-      "webhookId": "ca1962a2-ce11-4beb-9940-8448e6aeaa1c"
+      "webhookId": "3cf63bad-9ef3-5dac-86d4-7f1cdd565044"
     },
     {
       "parameters": {
@@ -118,7 +118,7 @@
       "retryOnFail": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_ID",
+          "id": "REPLACE_WITH_GOOGLESHEETSOAUTH2API_CREDENTIAL_ID",
           "name": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_NAME"
         }
       },
@@ -136,7 +136,7 @@
       ],
       "id": "0cfbfa28-17f8-47ff-a15a-78b3aff0948a",
       "name": "Wait 5",
-      "webhookId": "ca1962a2-ce11-4beb-9940-8448e6aeaa1c"
+      "webhookId": "e2a8bbfa-ee5c-5cc7-83fb-ec0997e5cbc1"
     },
     {
       "parameters": {
@@ -297,7 +297,7 @@
       "alwaysOutputData": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_ID",
+          "id": "REPLACE_WITH_GOOGLESHEETSOAUTH2API_CREDENTIAL_ID",
           "name": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_NAME"
         }
       },
@@ -514,7 +514,7 @@
       ],
       "id": "c1041a63-851c-4677-9d63-6b10b9f80375",
       "name": "Wait 1",
-      "webhookId": "ca1962a2-ce11-4beb-9940-8448e6aeaa1c"
+      "webhookId": "de8d5399-68be-5020-81b5-5e837a79634a"
     },
     {
       "parameters": {
@@ -596,7 +596,7 @@
       ],
       "id": "acc96166-706e-42b5-9c87-d9b885472681",
       "name": "Wait 3",
-      "webhookId": "ca1962a2-ce11-4beb-9940-8448e6aeaa1c"
+      "webhookId": "04c18c86-25fb-590e-9f4d-0edf4b5e0372"
     },
     {
       "parameters": {
@@ -1127,21 +1127,23 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "",
+  "versionId": "c85ad655-58ca-5680-9d12-ba7e1f1e0c95",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "5be92589928b0de4efe393c059289760fbc27fff696c35d698486b52a2613630"
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
   },
-  "id": "ENTER_YOUR_WORKFLOW_ID",
   "tags": [
     {
-      "name": "Lead"
+      "name": "03-sales-crm-and-leads"
     },
     {
-      "name": "Scrape"
+      "name": "leads"
     },
     {
-      "name": "Data"
+      "name": "scraping"
+    },
+    {
+      "name": "google-sheets"
     }
   ]
 }

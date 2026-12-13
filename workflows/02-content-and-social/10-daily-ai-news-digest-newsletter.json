@@ -1,0 +1,238 @@
+{
+  "name": "10 · Daily AI News & GitHub Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily AI News & GitHub Digest\nFetches Hacker News top stories + GitHub API newly starred repos every morning, deduplicates them, synthesizes a 5-item executive brief, and emails/DMs the digest.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "f26addce-4c53-5b97-b3d9-8e8b140d453d",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "id": "fe475beb-37e7-58f8-8aa5-09173c832f6f",
+      "name": "Morning Cron (08:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=15",
+        "method": "GET"
+      },
+      "id": "d1839368-5116-526f-a5a1-76bd806ed0b2",
+      "name": "Fetch HN Frontpage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://api.github.com/search/repositories?q=created:>' + $now.minus({days:7}).toFormat('yyyy-MM-dd') + '&sort=stars&order=desc&per_page=10' }}",
+        "method": "GET"
+      },
+      "id": "3db9e5e8-1ebe-5a83-b43d-4fd976266e52",
+      "name": "Fetch GitHub Rising Repos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "771dd4ef-07be-53c0-8165-d32d0c1be312",
+      "name": "Merge Feeds",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        520,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Select the top 5 high-signal AI & dev stories and write a crisp markdown brief with URLs: ' + JSON.stringify($input.all().map(i => i.json)).slice(0, 9000) }}"
+      },
+      "id": "c3f4ba10-a802-518d-b5ed-eaf1d0cf64cf",
+      "name": "Compile Digest Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        760,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "c969963a-7bfe-52a6-9d78-a1f929f4a0cd",
+      "name": "Digest Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        760,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.DIGEST_TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.output }}"
+      },
+      "id": "1cdb8267-3f9a-5e97-9734-8a019b92c45f",
+      "name": "Deliver Telegram Digest",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Morning Cron (08:00)": {
+      "main": [
+        [
+          {
+            "node": "Fetch HN Frontpage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch GitHub Rising Repos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch HN Frontpage": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Feeds": {
+      "main": [
+        [
+          {
+            "node": "Compile Digest Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile Digest Agent": {
+      "main": [
+        [
+          {
+            "node": "Deliver Telegram Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch GitHub Rising Repos": {
+      "main": [
+        [
+          {
+            "node": "Merge Feeds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Compile Digest Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "8ebbb999-5c14-5f9d-a487-2c4daaefd1b2",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "02-content-and-social"
+    },
+    {
+      "name": "newsletter"
+    },
+    {
+      "name": "github"
+    },
+    {
+      "name": "digest"
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "name": "16 · GitHub PR AI Code Reviewer",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## GitHub PR AI Code Reviewer\nListens for opened/synchronized Pull Requests, fetches the unified diff, runs a focused **security, edge-case & test coverage review**, and posts a concise review comment on the PR.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "1246dc4d-9d4c-5f47-9eeb-ae2665581b00",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.GITHUB_OWNER }}"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $env.GITHUB_REPO }}"
+        },
+        "events": [
+          "pull_request"
+        ]
+      },
+      "id": "d888bf14-7e3a-5817-9414-8d89d67b5107",
+      "name": "GitHub PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "pr1",
+              "leftValue": "={{ $json.body?.action || $json.action }}",
+              "rightValue": "opened",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "f42a0df3-8706-525e-876b-381a95fe7f3d",
+      "name": "Filter Opened / Synced",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body?.pull_request?.diff_url || $json.pull_request?.diff_url }}",
+        "method": "GET",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.diff"
+            }
+          ]
+        }
+      },
+      "id": "753489a8-0060-54d5-a5bd-377f87ea9ace",
+      "name": "Fetch PR Diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Review this PR diff strictly for bugs, security issues, and missing tests. Be concise with file:line citations:\\n\\n' + String($json.data || $json).slice(0, 12000) }}"
+      },
+      "id": "fa754618-843a-58e9-840a-3bf474263d56",
+      "name": "Senior Reviewer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        740,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "a66acfa5-070e-5066-99bf-2faba289ba0c",
+      "name": "Reviewer Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": "={{ $env.GITHUB_OWNER }}",
+        "repository": "={{ $env.GITHUB_REPO }}",
+        "issueNumber": "={{ $('GitHub PR Trigger').item.json.body?.number || $('GitHub PR Trigger').item.json.number }}",
+        "body": "={{ '### Automated AI Review\\n\\n' + $json.output }}"
+      },
+      "id": "76c99125-def8-5f42-9234-2d8c506117ed",
+      "name": "Post PR Review Comment",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [
+        1020,
+        100
+      ],
+      "credentials": {
+        "githubApi": {
+          "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
+          "name": "GitHub Token"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GitHub PR Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter Opened / Synced",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Opened / Synced": {
+      "main": [
+        [
+          {
+            "node": "Fetch PR Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch PR Diff": {
+      "main": [
+        [
+          {
+            "node": "Senior Reviewer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Senior Reviewer Agent": {
+      "main": [
+        [
+          {
+            "node": "Post PR Review Comment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reviewer Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Senior Reviewer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "8045208a-4f07-5cc6-9536-587558d6eb67",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "04-devops-and-github"
+    },
+    {
+      "name": "github"
+    },
+    {
+      "name": "code-review"
+    },
+    {
+      "name": "devops"
+    }
+  ]
+}

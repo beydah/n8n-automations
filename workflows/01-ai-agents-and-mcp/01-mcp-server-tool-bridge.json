@@ -1,0 +1,146 @@
+{
+  "name": "01 · MCP Server Tool Bridge",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## MCP Server Tool Bridge\nExpose n8n automations as callable **Model Context Protocol (MCP)** tools for Claude Code, Cursor, Codex, and Antigravity.\n\n- Configure `POSTGRES_CREDENTIAL` or swap with any internal API.\n- Copy the MCP Server Trigger SSE URL into your client `mcp.json`.",
+        "height": 210,
+        "width": 420,
+        "color": 5
+      },
+      "id": "6a2120b1-486c-5125-9f42-df21294012ee",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "path": "n8n-mcp-tools"
+      },
+      "id": "608566d3-00cc-5efd-9033-2ba2870cbe28",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        120
+      ],
+      "webhookId": "994a2fba-2ac1-5c18-805f-b2977a61437c"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT metric_name, value, updated_at FROM kpi_metrics ORDER BY updated_at DESC LIMIT 20;",
+        "descriptionType": "manual",
+        "toolDescription": "Read latest read-only KPI metrics from the internal analytics table."
+      },
+      "id": "e3e09040-70b7-5b9e-a084-87e563f773a8",
+      "name": "Query Internal Metrics Tool",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.5,
+      "position": [
+        280,
+        40
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_WITH_POSTGRES_CREDENTIAL_ID",
+          "name": "Postgres Read-Only"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $env.INTERNAL_HEALTH_URL || 'https://api.example.com/health' }}",
+        "method": "GET",
+        "toolDescription": "Check live service status and latency for internal endpoints."
+      },
+      "id": "6b54dcc8-ab38-5bf6-aa7d-17422ca74ebf",
+      "name": "Fetch Service Health Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(i => ({ json: { ...i.json, audited_at: new Date().toISOString(), source: 'n8n-mcp-bridge' } }));"
+      },
+      "id": "04c7f3aa-c28d-5591-8581-52f0a8a68bc1",
+      "name": "Audit Log Call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        120
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MCP Server Trigger": {
+      "main": [
+        [
+          {
+            "node": "Audit Log Call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Internal Metrics Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Service Health Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "07d0c44f-5a0b-5176-a4db-8543bebf8824",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "01-ai-agents-and-mcp"
+    },
+    {
+      "name": "mcp"
+    },
+    {
+      "name": "ai-agent"
+    },
+    {
+      "name": "tools"
+    }
+  ]
+}

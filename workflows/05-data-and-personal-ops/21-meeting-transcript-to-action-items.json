@@ -1,0 +1,184 @@
+{
+  "name": "21 · Meeting Transcript to Action Items",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Meeting Transcript to Action Items\nIngests meeting transcripts via webhook, extracts key decisions, owners, and due dates into structured JSON, and creates tracked items in Notion + Slack recap.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "b24aa2d2-70a7-5daa-9027-f767bbd44b1f",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "meeting-transcript"
+      },
+      "id": "39dc0cd3-678a-55f9-b218-ac23c9ec99fb",
+      "name": "Transcript Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "a59c1573-7e74-5f97-8643-3bca5448ec3c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Extract summary, decisions[], and action_items[{owner, task, due}] from this transcript: ' + String(($json.body?.transcript || $json.transcript || '')).slice(0, 12000) }}",
+        "hasOutputParser": true
+      },
+      "id": "bd06932f-4e70-5ee1-a1f8-6583ceac0e2c",
+      "name": "Meeting Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        280,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "2cd6438a-f510-5fea-b034-d165c0917aea",
+      "name": "Analyst Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"summary\": \"string\", \"decisions\": [\"string\"], \"action_items\": [{\"owner\": \"Alex\", \"task\": \"Ship v1\", \"due\": \"2026-12-20\"}]}"
+      },
+      "id": "d9f873d0-470e-512a-b96e-50ad84175ea5",
+      "name": "Action Items Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        380,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.NOTION_MEETINGS_DB_ID }}"
+        },
+        "title": "={{ 'Meeting Recap ' + $now.toFormat('yyyy-MM-dd') }}"
+      },
+      "id": "6e03b73d-1ef5-5f1b-8934-e05f724b80f3",
+      "name": "Create Notion Page",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        100
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "REPLACE_WITH_NOTION_CREDENTIAL_ID",
+          "name": "Notion API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Transcript Webhook": {
+      "main": [
+        [
+          {
+            "node": "Meeting Analyst Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Notion Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyst Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Meeting Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action Items Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Meeting Analyst Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "f63aa204-aded-5838-a868-9beaf6cd14d2",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "05-data-and-personal-ops"
+    },
+    {
+      "name": "meetings"
+    },
+    {
+      "name": "notion"
+    },
+    {
+      "name": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+{
+  "name": "03 · RAG Knowledge Base Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## RAG Knowledge Base Assistant\nDual-flow RAG architecture: **Ingest** markdown/PDF docs into an in-memory or Postgres/Supabase vector store, and **Answer** questions strictly grounded in retrieved chunks.",
+        "height": 210,
+        "width": 440,
+        "color": 5
+      },
+      "id": "9f99cf82-3f91-5a4d-bc83-0d2e1ee3939d",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rag-ingest",
+        "responseMode": "onReceived"
+      },
+      "id": "f892be66-d2fa-5191-9f9e-a351a480158c",
+      "name": "Document Webhook Ingest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -20
+      ],
+      "webhookId": "94757459-ca1a-599a-90f5-72fc8849e897"
+    },
+    {
+      "parameters": {
+        "chunkSize": 1000,
+        "chunkOverlap": 150
+      },
+      "id": "9ecdd6f1-8d53-5dfa-abc7-d4a8ab210202",
+      "name": "Recursive Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        260,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "json"
+      },
+      "id": "27ef091f-0df8-5e76-8df4-0226a4aab7e2",
+      "name": "Default Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small"
+      },
+      "id": "b14f5787-ad79-5f71-ac13-ed64e26c4b27",
+      "name": "Embeddings Model",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        160
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "kb_docs"
+      },
+      "id": "49006540-f1ef-54c6-81eb-de9aec9b5310",
+      "name": "Vector Store Insert",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "public": false
+      },
+      "id": "900a32de-1ceb-5df9-b634-564e35eb7d3c",
+      "name": "Ask Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        340
+      ],
+      "webhookId": "0f6ae5bd-b83d-5820-8445-e77903f4dcef"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "Answer strictly using the knowledge_base_search tool. If the answer is not present, state clearly that it is not in the knowledge base."
+        }
+      },
+      "id": "2d8cdd35-2a2f-5ea5-9bdc-5a3cc88f5a0e",
+      "name": "RAG Grounded Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        300,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "7a8cb085-e5a2-5516-ae3d-a3bc01e0af01",
+      "name": "Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        540
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "memoryKey": "kb_docs",
+        "toolName": "knowledge_base_search",
+        "toolDescription": "Retrieve relevant documentation chunks to answer user questions.",
+        "topK": 5
+      },
+      "id": "eb71bf66-e4b2-5d1d-a048-8f6cffbb9895",
+      "name": "Knowledge Base Vector Tool",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.1,
+      "position": [
+        420,
+        540
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Document Webhook Ingest": {
+      "main": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "RAG Grounded Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Document Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Model": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Vector Store Insert",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Knowledge Base Vector Tool",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Grounded Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base Vector Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Grounded Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "71bd4968-a685-514d-80a9-aaeebd04c4a1",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "01-ai-agents-and-mcp"
+    },
+    {
+      "name": "rag"
+    },
+    {
+      "name": "vector-store"
+    },
+    {
+      "name": "knowledge-base"
+    }
+  ]
+}

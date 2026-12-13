@@ -1,0 +1,251 @@
+{
+  "name": "12 · AI Support Ticket Triage & Router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Support Ticket Triage & Router\nClassifies incoming support webhooks into `billing`, `bug`, `security`, or `question`, drafts a grounded reply, and escalates urgent tickets to Slack immediately.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "2b9aab8e-7ffd-560c-a5ef-ac9b64c12235",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "support-triage",
+        "responseMode": "onReceived"
+      },
+      "id": "3e6b6a7f-82ff-5249-8eac-579119464a6c",
+      "name": "Support Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        100
+      ],
+      "webhookId": "c4fe9b65-77b3-5523-8fbc-f89d5520fe85"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Classify urgency (low/medium/high/critical), category (billing/bug/security/question), and draft a helpful reply for: ' + JSON.stringify($json.body || $json) }}",
+        "hasOutputParser": true
+      },
+      "id": "9ee7a624-c457-5a7c-91c3-ce1128e052ee",
+      "name": "Ticket Classifier Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        280,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "b693c374-b099-514a-95b0-40c758d1972d",
+      "name": "Classifier Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"category\": \"bug\", \"urgency\": \"high\", \"draft_reply\": \"string\", \"escalate\": true}"
+      },
+      "id": "1aafffd0-f8b5-59d1-8cd5-141780e90749",
+      "name": "Ticket Schema Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        380,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "u1",
+              "leftValue": "={{ $json.output.escalate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      },
+      "id": "134db32b-d828-5e4e-ba9a-7b507cbf9850",
+      "name": "Urgent Escalation?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        580,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "channel": "={{ $env.SUPPORT_ESCALATION_CHANNEL || '#support-urgent' }}",
+        "text": "={{ '[URGENT ' + $json.output.category + '] ' + $json.output.draft_reply }}"
+      },
+      "id": "1a6594bf-f810-5c41-bcbb-db57a00fa231",
+      "name": "Escalate to Slack Ops",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        840,
+        20
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
+          "name": "Slack Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.TICKETS_SHEET_ID }}"
+        },
+        "sheetName": "Tickets"
+      },
+      "id": "fca6f2e7-c0da-5e06-981a-525f3fefbf43",
+      "name": "Log Ticket to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        840,
+        200
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Support Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ticket Classifier Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket Classifier Agent": {
+      "main": [
+        [
+          {
+            "node": "Urgent Escalation?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent Escalation?": {
+      "main": [
+        [
+          {
+            "node": "Escalate to Slack Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Ticket to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classifier Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ticket Classifier Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket Schema Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Ticket Classifier Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "5e036a11-63ac-5f50-a330-113f81f42b63",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "03-sales-crm-and-leads"
+    },
+    {
+      "name": "support"
+    },
+    {
+      "name": "triage"
+    },
+    {
+      "name": "slack"
+    }
+  ]
+}

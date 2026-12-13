@@ -1,55 +1,129 @@
-# 📖 Documentation Hub
+<div align="center">
 
-<p align="center">
-  <b>🏡 <a href="../README.md">Repository Home</a></b> • <b>📖 Docs Overview</b> • 📁 <a href="../src/README.md">Source Packages</a> • 🛡️ <a href="./SECURITY.md">Security Policy</a> • ✍️ <a href="./CONTRIBUTING.md">Contributing Guide</a>
+<img src="./assets/banner.svg" alt="n8n-automations — 25 Production-Ready n8n Workflows" width="100%" />
+
+<br />
+
+[![Workflows: 25 Verified](https://img.shields.io/badge/workflows-25%20verified-ea4b71?style=flat-square)](./CATALOG.md)
+[![Categories: 5×5](https://img.shields.io/badge/structure-5%20categories%20%C3%97%205-27272a?style=flat-square)](#workflow-library-55)
+[![MCP + AI Agents](https://img.shields.io/badge/MCP%20%2B%20AI%20Agents-ready-22c55e?style=flat-square)](#01--ai-agents--mcp)
+[![License: MIT](https://img.shields.io/badge/license-MIT-eab308?style=flat-square)](../LICENSE)
+[![Release](https://img.shields.io/github/v/release/beydah/n8n-automations?style=flat-square)](https://github.com/beydah/n8n-automations/releases)
+
+<p>
+  <strong>25 battle-tested, CI-validated n8n workflows across 5 categories.</strong><br />
+  Includes <strong>MCP Server &amp; Client Agents</strong>, <strong>RAG</strong>, <strong>Content &amp; Social</strong>, <strong>Sales &amp; CRM</strong>, <strong>DevOps &amp; GitHub</strong>, and <strong>Personal Ops</strong> — with color-coded Sticky Notes, zero hardcoded secrets, and a built-in validator/importer CLI.
 </p>
 
+<p>
+  <a href="#set-up-with-an-ai-agent">AI Agent Prompt</a> &nbsp;·&nbsp;
+  <a href="#workflow-library-55">25 Workflows</a> &nbsp;·&nbsp;
+  <a href="#quickstart--cli">CLI &amp; Import</a> &nbsp;·&nbsp;
+  <a href="./CATALOG.md">Full Catalog</a> &nbsp;·&nbsp;
+  <a href="#documentation">Docs</a>
+</p>
+
+</div>
+
 ---
 
-Welcome to the **Documentation Hub**. This section contains the workflow standards, contributing processes, and safety protocols for using and developing packages in this repository.
+## Set up with an AI Agent
 
-Individual package setup guides and schemas reside next to their JSON configurations inside the [`src/`](../src/README.md) directory, while global guidelines live here.
+Paste this prompt into **Claude Code**, **Codex**, **Cursor**, **Antigravity**, or **OpenBot** to pick, validate, and prepare any workflow for your n8n instance:
 
----
-
-## 🗺️ Documentation Directory Map
-
-Here is the layout of the repository's guidelines and policy files:
-
-```mermaid
-graph TD
-    Docs["📖 docs/ Overview"]
-    Docs --> Contributing["✍️ CONTRIBUTING.md"]
-    Docs --> Security["🛡️ SECURITY.md"]
-    Docs -.-> RootReadme["🏡 README.md (Root)"]
-
-    style Docs fill:#161b22,stroke:#30363d,color:#c9d1d9
-    style Contributing fill:#0d1117,stroke:#30363d,color:#8b949e
-    style Security fill:#0d1117,stroke:#30363d,color:#8b949e
-    style RootReadme fill:#0d1117,stroke:#30363d,color:#8b949e
+```text
+Inspect https://github.com/beydah/n8n-automations:
+1. Run `python scripts/n8n_tool.py list --json` (or search by keyword with `python scripts/n8n_tool.py search <topic>`) to find the best matching workflow(s) for my use case.
+2. Run `python scripts/n8n_tool.py validate --json` and `python -m pytest -q` to verify schema integrity and zero leaked credentials.
+3. Show me the exact environment variables and n8n credentials required by the selected workflow's Sticky Note before importing via `python scripts/n8n_tool.py import --file <path> --n8n-url <url>` (dry-run first, `--apply` only after my confirmation).
 ```
 
 ---
 
-## 📚 General Policies & Guides
+## Workflow Library (5×5)
 
-| Document | Description | Purpose |
-| :--- | :--- | :--- |
-| **[✍️ Contributing Guide](./CONTRIBUTING.md)** | Guidelines on codebase structure, node naming conventions, and pull request procedures. | Read this before proposing edits or adding new workflows. |
-| **[🛡️ Security Policy](./SECURITY.md)** | Standards on secret handling, token sanitization, and vulnerability reporting. | Read this to ensure credentials are never leaked in shared JSON configurations. |
+Every template is **inactive by default**, includes in-canvas **Sticky Note** setup instructions, uses `{{$env.*}}` placeholders instead of secrets, and passes automated LangChain/MCP connection directionality checks.
+
+### 01 · AI Agents & MCP
+| # | Workflow | Highlights | Import JSON |
+| :-: | :--- | :--- | :--- |
+| 01 | **MCP Server Tool Bridge** | Expose n8n SQL & HTTP automations as live MCP tools (`MCP Server Trigger`) | [`01-mcp-server-tool-bridge.json`](../workflows/01-ai-agents-and-mcp/01-mcp-server-tool-bridge.json) |
+| 02 | **MCP Multi-Tool Research Agent** | Autonomous agent + external `MCP Client Tool` + memory + JSON citations | [`02-mcp-multi-tool-research-agent.json`](../workflows/01-ai-agents-and-mcp/02-mcp-multi-tool-research-agent.json) |
+| 03 | **RAG Knowledge Base Assistant** | Document webhook ingest → splitter → embeddings → grounded RAG agent | [`03-rag-knowledge-base-assistant.json`](../workflows/01-ai-agents-and-mcp/03-rag-knowledge-base-assistant.json) |
+| 04 | **WordPress AI Chatbot** | Gemini chat agent + XSS-sanitized [`widget.html`](../workflows/01-ai-agents-and-mcp/04-wordpress-ai-chatbot-widget.html) | [`04-wordpress-ai-chatbot.json`](../workflows/01-ai-agents-and-mcp/04-wordpress-ai-chatbot.json) |
+| 05 | **Self-Healing AI Error Triage** | Error Trigger + stack-trace secret redaction + AI root-cause Telegram alert | [`05-self-healing-ai-error-triage.json`](../workflows/01-ai-agents-and-mcp/05-self-healing-ai-error-triage.json) |
+
+### 02 · Content & Social
+| # | Workflow | Highlights | Import JSON |
+| :-: | :--- | :--- | :--- |
+| 06 | **AI Content Creator Studio** | Multi-format content writer agent with structured output & media pipeline | [`06-ai-content-creator-studio.json`](../workflows/02-content-and-social/06-ai-content-creator-studio.json) |
+| 07 | **WordPress SEO Auto-Blogger** | Automated research, structured SEO drafting & WordPress REST publishing | [`07-wordpress-seo-auto-blogger.json`](../workflows/02-content-and-social/07-wordpress-seo-auto-blogger.json) |
+| 08 | **YouTube to Social Repurposer** | YouTube RSS → transcript → LinkedIn post, X thread & newsletter pack | [`08-youtube-to-social-repurposer.json`](../workflows/02-content-and-social/08-youtube-to-social-repurposer.json) |
+| 09 | **LinkedIn Human-in-the-Loop** | Scheduled AI draft → Telegram Approve/Reject button → LinkedIn publish | [`09-linkedin-human-in-the-loop-publisher.json`](../workflows/02-content-and-social/09-linkedin-human-in-the-loop-publisher.json) |
+| 10 | **Daily AI News & GitHub Digest** | HN Frontpage + GitHub Rising Repos → deduplicated 5-item morning brief | [`10-daily-ai-news-digest-newsletter.json`](../workflows/02-content-and-social/10-daily-ai-news-digest-newsletter.json) |
+
+### 03 · Sales, CRM & Leads
+| # | Workflow | Highlights | Import JSON |
+| :-: | :--- | :--- | :--- |
+| 11 | **B2B Lead Scraper & Enricher** | Form-triggered lead extraction, deduplication, filtering & Sheets export | [`11-b2b-lead-scraper-and-enricher.json`](../workflows/03-sales-crm-and-leads/11-b2b-lead-scraper-and-enricher.json) |
+| 12 | **AI Support Ticket Triage** | Classifies urgency/category, drafts reply & escalates urgent tickets to Slack | [`12-ai-support-ticket-triage-router.json`](../workflows/03-sales-crm-and-leads/12-ai-support-ticket-triage-router.json) |
+| 13 | **WhatsApp & Telegram Omni-Agent** | Unified customer AI bot with per-user session memory & `[HANDOFF]` gate | [`13-whatsapp-telegram-omni-assistant.json`](../workflows/03-sales-crm-and-leads/13-whatsapp-telegram-omni-assistant.json) |
+| 14 | **CRM Stalled Deal Reviver** | Detects HubSpot deals silent >7 days & sends AI follow-up drafts to reps | [`14-crm-stalled-deal-reviver.json`](../workflows/03-sales-crm-and-leads/14-crm-stalled-deal-reviver.json) |
+| 15 | **Invoice PDF OCR to Sheets** | Gmail PDF invoice trigger → strict JSON extraction → Finance Google Sheet | [`15-invoice-pdf-ocr-to-sheets.json`](../workflows/03-sales-crm-and-leads/15-invoice-pdf-ocr-to-sheets.json) |
+
+### 04 · DevOps & GitHub
+| # | Workflow | Highlights | Import JSON |
+| :-: | :--- | :--- | :--- |
+| 16 | **GitHub PR AI Code Reviewer** | PR diff fetch → security/bug/test review → posts structured PR comment | [`16-github-pr-ai-code-reviewer.json`](../workflows/04-devops-and-github/16-github-pr-ai-code-reviewer.json) |
+| 17 | **CI Failure Root-Cause Analyzer** | GitHub Actions failure → job log inspection → AI RCA & fix to Discord | [`17-ci-failure-root-cause-analyzer.json`](../workflows/04-devops-and-github/17-ci-failure-root-cause-analyzer.json) |
+| 18 | **GitHub Issue Auto-Triage** | Auto-classifies issues (`bug`, `enhancement`, `docs`, `question`) & applies labels | [`18-github-stars-and-issue-triage.json`](../workflows/04-devops-and-github/18-github-stars-and-issue-triage.json) |
+| 19 | **Uptime, SSL & Endpoint Watchdog** | Zero-AI 5-min multi-URL HTTP health probe with instant Telegram alerts | [`19-uptime-ssl-and-endpoint-watchdog.json`](../workflows/04-devops-and-github/19-uptime-ssl-and-endpoint-watchdog.json) |
+| 20 | **Docker & Server Disk Monitor** | VPS/NAS telemetry webhook alerting on >85% disk or unhealthy containers | [`20-docker-and-server-disk-monitor.json`](../workflows/04-devops-and-github/20-docker-and-server-disk-monitor.json) |
+
+### 05 · Data & Personal Ops
+| # | Workflow | Highlights | Import JSON |
+| :-: | :--- | :--- | :--- |
+| 21 | **Meeting Transcript to Tasks** | Extracts summary, decisions & owner/due action items straight to Notion | [`21-meeting-transcript-to-action-items.json`](../workflows/05-data-and-personal-ops/21-meeting-transcript-to-action-items.json) |
+| 22 | **E-Commerce Order Sync** | Deterministic Shopify/WooCommerce webhook → Sheets ledger + Slack notify | [`22-ecommerce-order-sync-and-notify.json`](../workflows/05-data-and-personal-ops/22-ecommerce-order-sync-and-notify.json) |
+| 23 | **Voice Note to Structured Tasks** | Telegram voice memo → Whisper transcription → prioritized task checklist | [`23-voice-note-to-structured-tasks.json`](../workflows/05-data-and-personal-ops/23-voice-note-to-structured-tasks.json) |
+| 24 | **Competitor Price Monitor** | Scheduled pricing page extractor → AI tier diff table posted to Slack | [`24-competitor-price-and-change-monitor.json`](../workflows/05-data-and-personal-ops/24-competitor-price-and-change-monitor.json) |
+| 25 | **Weekly Executive KPI Report** | Monday cron reads KPI sheet → 3 wins / 2 risks executive Slack brief | [`25-weekly-executive-kpi-report.json`](../workflows/05-data-and-personal-ops/25-weekly-executive-kpi-report.json) |
 
 ---
 
-## 🚀 Workflow Entry Points
+## Quickstart & CLI
 
-Navigate directly to setup instructions for individual automated agents:
+### Option A — Import in n8n UI (10 seconds)
+1. Open your n8n canvas → **Menu (⋮) → Import from File** (or copy raw JSON and press `Ctrl/Cmd + V`).
+2. Read the blue **Setup Guide** Sticky Note inside the canvas.
+3. Attach your credentials and set any required `$env.*` variables before toggling **Active**.
 
-*   **💬 [WordPress AI Chatbot Guide](../src/wordpress_ai-chatbot/README.md)** - Embeddable website chat widget and Gemini-backed intelligent twin.
-*   **✍️ [Content Creator Guide](../src/contect_creator/README.md)** - Generates high-quality articles, cover prompts, and handles asset draft packages.
-*   **🤖 [WordPress Blogger Guide](../src/wordpress_blogger/README.md)** - Automates news feed consumption, custom copy generation, cover generation, and posts.
-*   **🎯 [Lead Scraper Guide](../src/lead_scraper/README.md)** - Automates Google Maps places searches, local duplicates filtration, and Google Sheets logging.
+### Option B — Validate, Search & Import via Zero-Dependency CLI
+```bash
+git clone https://github.com/beydah/n8n-automations.git
+cd n8n-automations
+
+python scripts/n8n_tool.py validate --json            # Schema + LangChain wiring + secret check
+python scripts/n8n_tool.py search mcp                 # Find workflows by keyword
+python scripts/n8n_tool.py import --file workflows/01-ai-agents-and-mcp/01-mcp-server-tool-bridge.json
+# Add --apply (with N8N_API_KEY env var) to push directly to your n8n instance
+python -m pytest -v                                   # Run all 5 automated test suites
+```
 
 ---
 
-> [!TIP]
-> Always read the **[Security Policy](./SECURITY.md)** before sharing or exporting any custom n8n JSON configuration files to prevent leaking live API keys or passwords.
+## Documentation
+
+| Document | Purpose |
+| :--- | :--- |
+| [docs/README.md](./README.md) | 25-workflow overview, AI Agent setup prompt, and quickstart |
+| [docs/CATALOG.md](./CATALOG.md) | Auto-generated table of triggers, node counts, and required credentials |
+| [docs/ARCHITECTURE.md](./ARCHITECTURE.md) | 5×5 taxonomy, LangChain/MCP connection rules, and Sticky Note convention |
+| [docs/SECURITY.md](./SECURITY.md) | Zero-secret policy, webhook auth, and WordPress XSS sanitization contract |
+| [docs/CONTRIBUTING.md](./CONTRIBUTING.md) | Workflow quality checklist and automated pytest verification |
+
+---
+
+<div align="center">
+  <sub>MIT License · 25 validated n8n workflows · Zero hardcoded credentials.<br />If these templates saved you hours of node wiring, a ⭐ star helps other automation builders find them.</sub>
+</div>

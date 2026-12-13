@@ -1,5 +1,5 @@
 {
-  "name": "WordPress-AI_Chatbot",
+  "name": "04 · WordPress AI Chatbot",
   "nodes": [
     {
       "parameters": {
@@ -16,7 +16,7 @@
       "name": "Fallback Model",
       "credentials": {
         "googlePalmApi": {
-          "id": "ENTER_YOUR_GEMINI_API_ID",
+          "id": "REPLACE_WITH_GOOGLEPALMAPI_CREDENTIAL_ID",
           "name": "ENTER YOUR API KEY"
         }
       }
@@ -39,7 +39,7 @@
       ],
       "id": "50581dbd-f798-4e6a-88be-95cbfef9e959",
       "name": "Chat",
-      "webhookId": "YOUR_WEBHOOK_UUID",
+      "webhookId": "ae9eb64d-a72c-50c8-99a8-2d047c70ab20",
       "retryOnFail": true
     },
     {
@@ -101,7 +101,7 @@
       "name": "Model",
       "credentials": {
         "googlePalmApi": {
-          "id": "ENTER_YOUR_GEMINI_API_ID",
+          "id": "REPLACE_WITH_GOOGLEPALMAPI_CREDENTIAL_ID",
           "name": "ENTER YOUR API KEY"
         }
       }
@@ -215,35 +215,28 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "YOUR_VERSION_ID",
+  "versionId": "926ea468-8d35-58be-ba55-b87c14aca9df",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "YOUR_INSTANCE_ID"
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
   },
-  "id": "YOUR_WORKFLOW_ID",
   "tags": [
     {
-      "updatedAt": "2026-05-29T09:22:35.874Z",
-      "createdAt": "2026-05-29T09:22:35.874Z",
-      "id": "36p5lMB0IUiXf5X2",
-      "name": "Chatbot"
+      "name": "01-ai-agents-and-mcp"
     },
     {
-      "updatedAt": "2026-05-29T09:21:46.579Z",
-      "createdAt": "2026-05-29T09:21:46.579Z",
-      "id": "u8uL0DyTmGwociam",
-      "name": "WordPress"
+      "name": "wordpress"
     },
     {
-      "updatedAt": "2026-05-29T09:23:11.396Z",
-      "createdAt": "2026-05-29T09:23:11.396Z",
-      "id": "kTjCcfGBq6dcEL2V",
-      "name": "AI"
+      "name": "chatbot"
+    },
+    {
+      "name": "gemini"
     }
   ]
 }

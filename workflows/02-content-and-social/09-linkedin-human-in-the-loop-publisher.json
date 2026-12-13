@@ -1,0 +1,267 @@
+{
+  "name": "09 · LinkedIn Human-in-the-Loop Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## LinkedIn Human-in-the-Loop Publisher\nGenerates a crisp developer-grade LinkedIn post from your Notion/Sheet queue, asks for **Telegram Approve / Reject** confirmation, and publishes only after explicit approval.",
+        "height": 200,
+        "width": 430,
+        "color": 5
+      },
+      "id": "5c47cd55-119c-548f-a0c2-78e4c2ac3c3a",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "0bc84204-323c-5312-b2fd-e20328510f77",
+      "name": "Weekday Schedule (09:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CONTENT_SHEET_ID }}"
+        },
+        "sheetName": "Queue"
+      },
+      "id": "4b478b54-fe61-52ac-88db-92777f5cf6ee",
+      "name": "Load Next Topic",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        100
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ 'Draft a punchy 90-word LinkedIn post (no raw URL in body, sharp 1-line hook) about: ' + $json.topic }}"
+      },
+      "id": "7ccfe27a-4575-5af9-9f30-66c1d74f8f6a",
+      "name": "LinkedIn Copywriter Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        500,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4.1-mini"
+        }
+      },
+      "id": "3a84ee2d-27f9-5fcc-92b3-4081605376ba",
+      "name": "Writer Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        500,
+        320
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $env.APPROVER_TELEGRAM_CHAT_ID }}",
+        "message": "={{ 'Approve LinkedIn post?\\n\\n' + $json.output }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        }
+      },
+      "id": "cd40ba63-6020-5585-9d02-d61188af1f1f",
+      "name": "Telegram Approval Gate",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        100
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "ap1",
+              "leftValue": "={{ $json.data?.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ]
+        }
+      },
+      "id": "a4145e66-7908-5dfe-b231-f5b10ef92ebd",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $('LinkedIn Copywriter Agent').item.json.output }}"
+      },
+      "id": "d6d54158-bc2d-517f-aecf-c93de95832f9",
+      "name": "Publish to LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        40
+      ],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "REPLACE_WITH_LINKEDIN_CREDENTIAL_ID",
+          "name": "LinkedIn OAuth2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekday Schedule (09:00)": {
+      "main": [
+        [
+          {
+            "node": "Load Next Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Next Topic": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn Copywriter Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn Copywriter Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Approval Gate": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Publish to LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn Copywriter Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "233c143e-46d4-539a-9bbd-64aa849e0e5d",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "repository": "https://github.com/beydah/n8n-automations"
+  },
+  "tags": [
+    {
+      "name": "02-content-and-social"
+    },
+    {
+      "name": "linkedin"
+    },
+    {
+      "name": "telegram"
+    },
+    {
+      "name": "human-in-the-loop"
+    }
+  ]
+}
