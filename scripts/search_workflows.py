@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List and search all n8n workflows by keyword, category, or trigger."""
+"""List and search all n8n workflows by keyword, category, trigger, or credential."""
 
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ from validate_workflows import discover_workflow_files  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="List or search n8n workflows by keyword or category.")
+    ap = argparse.ArgumentParser(description="List or search n8n workflows by keyword, category, trigger, or credential.")
     ap.add_argument("query", nargs="?", default="", help="Optional keyword to filter workflows")
     ap.add_argument("--category", default=None, help="Filter by category folder substring")
+    ap.add_argument("--trigger", default=None, help="Filter by trigger type substring")
+    ap.add_argument("--credential", default=None, help="Filter by credential type substring")
     ap.add_argument("--json", action="store_true", help="Output structured JSON")
     args = ap.parse_args(argv)
 
@@ -27,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.category:
         cat = args.category.lower()
         items = [i for i in items if cat in i["category"].lower()]
+    if args.trigger:
+        tr = args.trigger.lower()
+        items = [i for i in items if any(tr in t.lower() for t in i["triggers"])]
+    if args.credential:
+        cr = args.credential.lower()
+        items = [i for i in items if any(cr in c.lower() for c in i["credentials"])]
     if args.query:
         q = args.query.lower()
         items = [i for i in items if q in json.dumps(i).lower()]

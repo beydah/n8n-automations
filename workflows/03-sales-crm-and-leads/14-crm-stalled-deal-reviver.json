@@ -1,4 +1,5 @@
 {
+  "id": "1bff9d5c-9e71-5861-a6ae-ae1e41304606",
   "name": "14 · CRM Stalled Deal Reviver",
   "nodes": [
     {
@@ -57,7 +58,10 @@
           "id": "REPLACE_WITH_HUBSPOT_CREDENTIAL_ID",
           "name": "HubSpot Private App"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -84,7 +88,10 @@
       "position": [
         780,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -127,7 +134,10 @@
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

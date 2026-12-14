@@ -1,4 +1,5 @@
 {
+  "id": "07b6c42a-4300-5010-8b7e-2e897d11c820",
   "name": "21 · Meeting Transcript to Action Items",
   "nodes": [
     {
@@ -20,7 +21,8 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "meeting-transcript"
+        "path": "meeting-transcript",
+        "authentication": "headerAuth"
       },
       "id": "39dc0cd3-678a-55f9-b218-ac23c9ec99fb",
       "name": "Transcript Webhook",
@@ -30,7 +32,13 @@
         0,
         100
       ],
-      "webhookId": "a59c1573-7e74-5f97-8643-3bca5448ec3c"
+      "webhookId": "a59c1573-7e74-5f97-8643-3bca5448ec3c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HTTP_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
@@ -45,7 +53,10 @@
       "position": [
         280,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -106,7 +117,10 @@
           "id": "REPLACE_WITH_NOTION_CREDENTIAL_ID",
           "name": "Notion API"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

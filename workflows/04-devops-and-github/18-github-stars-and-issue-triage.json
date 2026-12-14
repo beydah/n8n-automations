@@ -1,4 +1,5 @@
 {
+  "id": "290d081b-23c2-5c13-a25a-3848c22b8474",
   "name": "18 · GitHub Issue Auto-Triage",
   "nodes": [
     {
@@ -61,7 +62,10 @@
       "position": [
         280,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -105,7 +109,10 @@
         "method": "POST",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ labels: [$json.output.label] }) }}"
+        "jsonBody": "={{ JSON.stringify({ labels: [$json.output.label] }) }}",
+        "options": {
+          "timeout": 15000
+        }
       },
       "id": "1be60811-36d6-52d8-8b86-22b11b5738d8",
       "name": "Apply GitHub Label",
@@ -120,7 +127,10 @@
           "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
           "name": "GitHub Token"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

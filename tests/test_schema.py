@@ -1,4 +1,4 @@
-"""Schema & 5x5 symmetry tests across all 25 n8n workflow templates."""
+"""Schema, 5x5 symmetry, deterministic ID, retry, timeout, and webhook auth tests."""
 
 from __future__ import annotations
 
@@ -20,13 +20,17 @@ def test_exact_5x5_category_and_workflow_counts() -> None:
     assert total == 25
 
 
-def test_every_workflow_has_valid_schema_and_sticky_note() -> None:
+def test_every_workflow_is_hardened_and_valid() -> None:
     res = validate_all()
     assert res["status"] == "pass", f"validation issues: {res['issues']}"
     files = discover_workflow_files()
     assert len(files) == 25
+    wf_ids: set[str] = set()
     for fp in files:
         data = json.loads(fp.read_text(encoding="utf-8"))
+        assert data.get("id"), f"{fp.name} missing deterministic workflow id"
+        assert data["id"] not in wf_ids, f"duplicate workflow id across files: {data['id']}"
+        wf_ids.add(data["id"])
         assert data.get("name")
         assert data.get("active") is False
         assert data.get("settings", {}).get("executionOrder") == "v1"
@@ -35,3 +39,9 @@ def test_every_workflow_has_valid_schema_and_sticky_note() -> None:
         assert any(n.get("type") == "n8n-nodes-base.stickyNote" for n in nodes), f"{fp.name} missing stickyNote"
         ids = [n["id"] for n in nodes if "id" in n]
         assert len(ids) == len(set(ids)), f"{fp.name} has duplicate node IDs"
+        for node in nodes:
+            if node.get("type") == "n8n-nodes-base.httpRequest":
+                assert node.get("retryOnFail") is True
+                assert (node.get("parameters") or {}).get("options", {}).get("timeout")
+            if node.get("type") == "n8n-nodes-base.webhook":
+                assert (node.get("parameters") or {}).get("authentication") == "headerAuth"

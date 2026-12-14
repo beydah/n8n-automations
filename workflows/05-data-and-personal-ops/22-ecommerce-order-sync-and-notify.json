@@ -1,4 +1,5 @@
 {
+  "id": "3fc89c1c-a1a2-5bf6-9c0a-250c19163faf",
   "name": "22 · E-Commerce Order Sync & Notify",
   "nodes": [
     {
@@ -20,7 +21,8 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "order-created"
+        "path": "order-created",
+        "authentication": "headerAuth"
       },
       "id": "a6937e76-b649-5d92-89d4-86c7e2d91607",
       "name": "Store Order Webhook",
@@ -30,7 +32,13 @@
         0,
         100
       ],
-      "webhookId": "5e27b204-72d2-5be5-af00-3c0da3a7680e"
+      "webhookId": "5e27b204-72d2-5be5-af00-3c0da3a7680e",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HTTP_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
@@ -68,7 +76,10 @@
           "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
           "name": "Google Sheets"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -88,7 +99,10 @@
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

@@ -1,4 +1,5 @@
 {
+  "id": "e7714c2d-a724-58a7-ae54-fe715660d0e6",
   "name": "06 · AI Content Creator Studio",
   "nodes": [
     {
@@ -34,7 +35,10 @@
       ],
       "id": "dbaa5734-dbd9-476d-9f04-55a5e9dd8a6a",
       "name": "Create Content",
-      "alwaysOutputData": false
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -149,7 +153,10 @@
           "id": "REPLACE_WITH_WORDPRESSAPI_CREDENTIAL_ID",
           "name": "ENTER WORDPRESS ACCOUNT"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -194,7 +201,10 @@
           "name": "ENTER GEMINI API"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -233,7 +243,10 @@
           "id": "REPLACE_WITH_WORDPRESSAPI_CREDENTIAL_ID",
           "name": "ENTER WORDPRESS ACCOUNT"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -256,7 +269,10 @@
           "id": "REPLACE_WITH_LINKEDINOAUTH2API_CREDENTIAL_ID",
           "name": "ENTER LINKEDIN API"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -423,7 +439,10 @@
           "id": "REPLACE_WITH_GOOGLEDRIVEOAUTH2API_CREDENTIAL_ID",
           "name": "ENTER GOOGLE API"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

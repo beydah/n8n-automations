@@ -1,4 +1,5 @@
 {
+  "id": "a2539c45-5cbc-5d5d-a92e-963e82756bf7",
   "name": "16 · GitHub PR AI Code Reviewer",
   "nodes": [
     {
@@ -85,6 +86,9 @@
               "value": "application/vnd.github.v3.diff"
             }
           ]
+        },
+        "options": {
+          "timeout": 15000
         }
       },
       "id": "753489a8-0060-54d5-a5bd-377f87ea9ace",
@@ -94,7 +98,10 @@
       "position": [
         480,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -108,7 +115,10 @@
       "position": [
         740,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -158,7 +168,10 @@
           "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
           "name": "GitHub Token"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

@@ -1,4 +1,5 @@
 {
+  "id": "935da3e6-3313-5f01-bcee-43aca1617c38",
   "name": "23 · Voice Note to Structured Tasks",
   "nodes": [
     {
@@ -84,7 +85,10 @@
           "id": "REPLACE_WITH_OPENAI_CREDENTIAL_ID",
           "name": "OpenAI API"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -98,7 +102,10 @@
       "position": [
         740,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -141,7 +148,10 @@
           "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
           "name": "Telegram Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

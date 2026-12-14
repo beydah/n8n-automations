@@ -1,4 +1,5 @@
 {
+  "id": "29a4abca-6a01-5df6-ad9c-1c1b37b08409",
   "name": "25 · Weekly Executive KPI Report",
   "nodes": [
     {
@@ -60,7 +61,10 @@
           "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
           "name": "Google Sheets"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -87,7 +91,10 @@
       "position": [
         760,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -133,7 +140,10 @@
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

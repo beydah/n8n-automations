@@ -36,9 +36,25 @@ def test_all_five_cli_scripts() -> None:
     )
     assert json.loads(p_search.stdout)["count"] >= 2
 
-    wf = REPO / "workflows" / "01-ai-agents-and-mcp" / "01-mcp-server-tool-bridge.json"
-    p_imp = subprocess.run(
-        [sys.executable, str(SCRIPTS / "import_workflow.py"), "--file", str(wf), "--json"],
+    p_search_tr = subprocess.run(
+        [sys.executable, str(SCRIPTS / "search_workflows.py"), "--trigger", "webhook", "--json"],
         capture_output=True, text=True, check=True,
     )
-    assert json.loads(p_imp.stdout)["status"] == "dry-run"
+    assert json.loads(p_search_tr.stdout)["count"] == 7
+
+    wf = REPO / "workflows" / "01-ai-agents-and-mcp" / "01-mcp-server-tool-bridge.json"
+    p_imp = subprocess.run(
+        [sys.executable, str(SCRIPTS / "import_workflow.py"), "--file", str(wf), "--upsert", "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    imp_res = json.loads(p_imp.stdout)
+    assert imp_res["status"] == "dry-run"
+    assert imp_res["mode"] == "upsert"
+
+    p_bulk = subprocess.run(
+        [sys.executable, str(SCRIPTS / "import_workflow.py"), "--category", "01-ai", "--json"],
+        capture_output=True, text=True, check=True,
+    )
+    bulk_res = json.loads(p_bulk.stdout)
+    assert bulk_res["status"] == "dry-run"
+    assert bulk_res["count"] == 5

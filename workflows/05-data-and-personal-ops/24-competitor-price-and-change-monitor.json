@@ -1,4 +1,5 @@
 {
+  "id": "6deda4f8-c891-522d-b55c-025adbce8d2b",
   "name": "24 · Competitor Price & Change Monitor",
   "nodes": [
     {
@@ -40,7 +41,10 @@
     {
       "parameters": {
         "url": "={{ $env.COMPETITOR_URL || 'https://example.com/pricing' }}",
-        "method": "GET"
+        "method": "GET",
+        "options": {
+          "timeout": 15000
+        }
       },
       "id": "22be49c9-b44c-5528-8d08-ce82f17ae416",
       "name": "Fetch Target Page",
@@ -49,7 +53,10 @@
       "position": [
         250,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -76,7 +83,10 @@
       "position": [
         760,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -119,7 +129,10 @@
           "id": "REPLACE_WITH_SLACK_CREDENTIAL_ID",
           "name": "Slack Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

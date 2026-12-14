@@ -1,4 +1,5 @@
 {
+  "id": "d1f013e3-402d-5cf6-9e23-1c4c89870bdb",
   "name": "13 · WhatsApp & Telegram Omni-Assistant",
   "nodes": [
     {
@@ -41,7 +42,8 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "whatsapp-inbound"
+        "path": "whatsapp-inbound",
+        "authentication": "headerAuth"
       },
       "id": "0df84614-af4f-5ffa-8346-e260df712cab",
       "name": "WhatsApp Webhook",
@@ -51,7 +53,13 @@
         0,
         200
       ],
-      "webhookId": "495dcd85-11a8-5ec3-9259-1768b26d1f56"
+      "webhookId": "495dcd85-11a8-5ec3-9259-1768b26d1f56",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HTTP_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
@@ -81,7 +89,10 @@
       "position": [
         540,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -139,7 +150,10 @@
           "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
           "name": "Telegram Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

@@ -1,4 +1,5 @@
 {
+  "id": "6211d0d4-a8a2-5d9d-910d-28fa5a374eda",
   "name": "09 · LinkedIn Human-in-the-Loop Publisher",
   "nodes": [
     {
@@ -60,7 +61,10 @@
           "id": "REPLACE_WITH_SHEETS_CREDENTIAL_ID",
           "name": "Google Sheets"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -74,7 +78,10 @@
       "position": [
         500,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -123,7 +130,10 @@
           "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
           "name": "Telegram Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -167,7 +177,10 @@
           "id": "REPLACE_WITH_LINKEDIN_CREDENTIAL_ID",
           "name": "LinkedIn OAuth2"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

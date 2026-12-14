@@ -1,4 +1,5 @@
 {
+  "id": "db4a2210-b697-5e02-a81b-6c2e5e5ac364",
   "name": "20 · Docker & Server Disk Monitor",
   "nodes": [
     {
@@ -20,7 +21,8 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "server-telemetry"
+        "path": "server-telemetry",
+        "authentication": "headerAuth"
       },
       "id": "e75ed075-a1c3-5191-9c6c-36d88d77092c",
       "name": "Telemetry Webhook",
@@ -30,7 +32,13 @@
         0,
         100
       ],
-      "webhookId": "572ae79b-34c1-514f-a231-b69b83125db8"
+      "webhookId": "572ae79b-34c1-514f-a231-b69b83125db8",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HTTP_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
@@ -88,7 +96,10 @@
           "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
           "name": "Telegram Ops Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

@@ -1,4 +1,5 @@
 {
+  "id": "4d63458f-e0a6-50a9-8004-0bb0a3d76add",
   "name": "05 · Self-Healing AI Error Triage",
   "nodes": [
     {
@@ -53,7 +54,10 @@
       "position": [
         520,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -99,7 +103,10 @@
           "id": "REPLACE_WITH_TELEGRAM_CREDENTIAL_ID",
           "name": "Telegram Ops Bot"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

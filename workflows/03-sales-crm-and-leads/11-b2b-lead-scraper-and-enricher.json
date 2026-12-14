@@ -1,4 +1,5 @@
 {
+  "id": "1693448f-0805-5cee-9756-a06e2554bd30",
   "name": "11 · B2B Lead Scraper & Enricher",
   "nodes": [
     {
@@ -122,7 +123,9 @@
           "name": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_NAME"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -158,7 +161,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -169,7 +174,9 @@
       "id": "58cba849-4df0-4b80-a5e3-f5e15fefb75a",
       "name": "Get Leads",
       "retryOnFail": true,
-      "alwaysOutputData": true
+      "alwaysOutputData": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -301,7 +308,9 @@
           "name": "ENTER_YOUR_GOOGLE_SHEETS_CREDENTIALS_NAME"
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -319,7 +328,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -330,7 +341,9 @@
       "id": "fa305b8d-5d08-4f98-8c6e-55adda666a7c",
       "name": "Maps Location",
       "retryOnFail": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -387,7 +400,9 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"pageToken\": \"{{ $json.nextPageToken }}\",\n  \"textQuery\": \"{{ $('Variable').item.json.Keyword }}\",\n  \"locationBias\": {\n    \"circle\": {\n      \"center\": {\n        \"latitude\": {{ $('Maps Location').item.json.results[0].geometry.location.lat }}, \n        \"longitude\": {{ $('Maps Location').item.json.results[0].geometry.location.lng }}\n      },\n      \"radius\": 20000.0\n    }\n  }\n}",
-        "options": {}
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -398,7 +413,9 @@
       "id": "6f88a73d-8bf2-4e52-948d-adb45738a655",
       "name": "Maps Page 2",
       "retryOnFail": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -420,7 +437,9 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"pageToken\": \"{{ $json.nextPageToken }}\",\n  \"textQuery\": \"{{ $('Variable').item.json.Keyword }}\",\n  \"locationBias\": {\n    \"circle\": {\n      \"center\": {\n        \"latitude\": {{ $('Maps Location').item.json.results[0].geometry.location.lat }}, \n        \"longitude\": {{ $('Maps Location').item.json.results[0].geometry.location.lng }}\n      },\n      \"radius\": 20000.0\n    }\n  }\n}",
-        "options": {}
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -431,7 +450,9 @@
       "id": "5c44d4b3-ddef-49c3-ba06-b4d59cca965a",
       "name": "Maps Page 3",
       "retryOnFail": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -536,7 +557,9 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"textQuery\": \"{{ $('Variable').item.json.Keyword }}\",\n  \"locationBias\": {\n    \"circle\": {\n      \"center\": {\n        \"latitude\": {{ $json.results[0].geometry.location.lat }},\n        \"longitude\": {{ $json.results[0].geometry.location.lng }}\n      },\n      \"radius\": 20000.0\n    }\n  }\n}",
-        "options": {}
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -547,7 +570,9 @@
       "id": "28472ee0-e26b-4704-9b87-8792d747d6f2",
       "name": "Maps Page 1",
       "retryOnFail": true,
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {

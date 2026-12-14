@@ -1,4 +1,5 @@
 {
+  "id": "67058e82-5c72-551f-974e-a197cc5880d4",
   "name": "17 · CI Failure Root-Cause Analyzer",
   "nodes": [
     {
@@ -20,7 +21,8 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "ci-failure"
+        "path": "ci-failure",
+        "authentication": "headerAuth"
       },
       "id": "a243a2d6-81b2-5fb8-8bb3-e109761c2bf4",
       "name": "CI Failure Webhook",
@@ -30,7 +32,13 @@
         0,
         100
       ],
-      "webhookId": "788b79b8-7416-57dd-b2f7-b50c89d829b4"
+      "webhookId": "788b79b8-7416-57dd-b2f7-b50c89d829b4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_HTTP_HEADER_AUTH_CREDENTIAL_ID",
+          "name": "Webhook Header Auth"
+        }
+      }
     },
     {
       "parameters": {
@@ -60,7 +68,10 @@
     {
       "parameters": {
         "url": "={{ $json.body.workflow_run.jobs_url }}",
-        "method": "GET"
+        "method": "GET",
+        "options": {
+          "timeout": 15000
+        }
       },
       "id": "2be6cbe6-c539-548c-bcbd-b1bfe126bc4d",
       "name": "Fetch Failed Jobs",
@@ -75,7 +86,10 @@
           "id": "REPLACE_WITH_GITHUB_CREDENTIAL_ID",
           "name": "GitHub Token"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -89,7 +103,10 @@
       "position": [
         740,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -132,7 +149,10 @@
           "id": "REPLACE_WITH_DISCORD_WEBHOOK_ID",
           "name": "Discord DevOps Webhook"
         }
-      }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     }
   ],
   "pinData": {},

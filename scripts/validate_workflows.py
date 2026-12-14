@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Validate all n8n workflow JSON files for schema integrity and LangChain/MCP wiring."""
+"""Validate all n8n workflow JSON files for schema, DAG reachability, expressions, and resilience."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,8 @@ AI_SUBNODE_CONN_TYPES = frozenset(
     }
 )
 
+EXPR_NODE_REF_RE = re.compile(r"\$\(['\"]([^'\"]+)['\"]\)|\$node\[['\"]([^'\"]+)['\"]\]")
+
 
 def discover_workflow_files(root: Path = WORKFLOWS_DIR) -> list[Path]:
     return sorted(root.rglob("*.json"))
@@ -36,8 +40,8 @@ def validate_workflow(path: Path) -> list[str]:
     except Exception as exc:
         return [f"{rel}: invalid JSON ({exc})"]
 
-    for field in ("name", "nodes", "connections"):
-        if field not in data:
+    for field in ("id", "name", "nodes", "connections"):
+        if not data.get(field):
             issues.append(f"{rel}: missing required top-level key `{field}`")
     if data.get("active") is True:
         issues.append(f"{rel}: exported template must have `active: false`")
@@ -69,9 +73,23 @@ def validate_workflow(path: Path) -> list[str]:
                 issues.append(f"{rel}: duplicate node id `{nid}`")
             seen_ids.add(nid)
 
+        if ntype == "n8n-nodes-base.httpRequest":
+            if node.get("retryOnFail") is not True:
+                issues.append(f"{rel}: HTTP node `{name}` must enable `retryOnFail: true`")
+            opts = (node.get("parameters") or {}).get("options") or {}
+            if not isinstance(opts, dict) or not opts.get("timeout"):
+                issues.append(f"{rel}: HTTP node `{name}` must configure `parameters.options.timeout`")
+
+        if ntype == "n8n-nodes-base.webhook":
+            auth = (node.get("parameters") or {}).get("authentication")
+            if not auth or auth == "none":
+                issues.append(f"{rel}: webhook node `{name}` must require authentication")
+
     if not has_sticky:
         issues.append(f"{rel}: missing documentation Sticky Note")
 
+    # Connection resolution + LangChain/MCP directionality + DAG adjacency
+    adj: dict[str, set[str]] = defaultdict(set)
     for src_name, port_map in data.get("connections", {}).items():
         if src_name not in node_names:
             issues.append(f"{rel}: connection source `{src_name}` not found in nodes")
@@ -88,6 +106,42 @@ def validate_workflow(path: Path) -> list[str]:
                     dst = edge.get("node")
                     if dst not in node_names:
                         issues.append(f"{rel}: connection target `{dst}` (from `{src_name}`) not found in nodes")
+                    else:
+                        adj[src_name].add(dst)
+                        if conn_type.startswith("ai_"):
+                            # AI sub-nodes attach into reachable parent agents/stores
+                            adj[dst].add(src_name)
+
+    # BFS reachability from trigger entrypoints (zero orphan/unreachable nodes)
+    non_sticky = {k: v for k, v in node_names.items() if v.get("type") != "n8n-nodes-base.stickyNote"}
+    triggers = [
+        name
+        for name, node in non_sticky.items()
+        if "trigger" in node.get("type", "").lower() or node.get("type") == "n8n-nodes-base.webhook"
+    ]
+    if not triggers:
+        issues.append(f"{rel}: workflow has no trigger entrypoint node")
+    else:
+        reachable: set[str] = set()
+        queue: deque[str] = deque(triggers)
+        while queue:
+            curr = queue.popleft()
+            if curr in reachable:
+                continue
+            reachable.add(curr)
+            for nxt in adj[curr]:
+                if nxt not in reachable:
+                    queue.append(nxt)
+        for name in non_sticky:
+            if name not in reachable:
+                issues.append(f"{rel}: orphan/unreachable node `{name}`")
+
+    # Verify $('Node Name') and $node['Node Name'] expression references exist
+    raw_nodes = json.dumps(nodes, ensure_ascii=False)
+    for match in EXPR_NODE_REF_RE.finditer(raw_nodes):
+        ref = match.group(1) or match.group(2)
+        if ref and ref not in node_names:
+            issues.append(f"{rel}: expression references unknown node `{ref}`")
 
     return issues
 
@@ -105,7 +159,9 @@ def validate_all(root: Path = WORKFLOWS_DIR) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Validate n8n workflow JSON schemas and LangChain/MCP connections.")
+    ap = argparse.ArgumentParser(
+        description="Validate n8n workflow JSON schemas, DAG reachability, expressions, and LangChain/MCP connections."
+    )
     ap.add_argument("--json", action="store_true", help="Output structured JSON")
     args = ap.parse_args(argv)
     res = validate_all()

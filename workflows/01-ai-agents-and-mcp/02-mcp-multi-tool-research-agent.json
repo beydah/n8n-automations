@@ -1,4 +1,5 @@
 {
+  "id": "2c9f8e1b-66a7-5179-9088-5f946294086d",
   "name": "02 · MCP Multi-Tool Research Agent",
   "nodes": [
     {
@@ -48,7 +49,10 @@
       "position": [
         300,
         100
-      ]
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
